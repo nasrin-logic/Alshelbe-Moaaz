@@ -1,70 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Moaaz Assalam walaikum!!!Wie geht es dir?</title>
-  <style>
-    body {
-      background-color: navy;
-      color: white;
-      font-family: 'Consolas', monospace;
-      font-size: 20px;
-      white-space: pre;
-      padding: 10px;
-      overflow-x: auto;
-      overflow-y: scroll;
-      height: 100vh;
-      margin: 0;
-      box-sizing: border-box;
-    }
-
-    @media (max-width: 600px) {
-      body {
-        font-size: 3vw;
-        padding: 5px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matrix Salam for Moaaz</title>
+<meta name="claude:search" content="A Matrix-style animation with falling green characters while a greeting is typed out letter by letter in the middle of the screen.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+canvas{display:block;width:100%;height:100%}
+#t{position:fixed;inset:0;margin:auto;width:85%;height:max-content;box-sizing:border-box;
+  padding:20px;text-align:center;font:bold clamp(20px,6vw,42px)/1.5 Consolas,monospace;
+  color:#d6ffd6;background:rgba(0,0,0,.75);border:1px solid #0f6;border-radius:8px;
+  text-shadow:0 0 10px #0f6;min-height:3em}
+#t::after{content:"▌";animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+</style>
 </head>
-<body id="output">
-  <script>
-    const message = "Moaaz Assalam walaikum!!!Wie geht es dir?";
-    const output = document.getElementById("output");
-    let k = 0, i = 0, direction = "right";
+<body>
+<canvas id="c"></canvas>
+<div id="t"></div>
+<script>
+const c = document.getElementById("c"), x = c.getContext("2d"), t = document.getElementById("t");
+const size = 16, chars = "アイウエオカキクケコ0123456789ABCDEF";
+let drops = [];
+function resize() {
+  c.width = innerWidth; c.height = innerHeight;
+  drops = Array.from({length: Math.ceil(c.width / size)}, () => Math.random() * -50);
+}
+onresize = resize; resize();
+setInterval(() => {
+  x.fillStyle = "rgba(0,0,0,0.08)"; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = "#0f6"; x.font = size + "px monospace";
+  drops.forEach((y, i) => {
+    x.fillText(chars[Math.floor(Math.random() * chars.length)], i * size, y * size);
+    drops[i] = y * size > c.height && Math.random() > 0.975 ? 0 : y + 1;
+  });
+}, 50);
 
-    function addLine(line) {
-      output.innerHTML += line + "\n";
-      window.scrollTo(0, document.body.scrollHeight);
-    }
-
-    function zigzagStep() {
-      if (k >= 5) return;
-
-      if (direction === "right") {
-        addLine(" ".repeat(i) + message);
-        i++;
-        if (i < 10) {
-          setTimeout(zigzagStep, 100);
-        } else {
-          i = 0;
-          direction = "left";
-          setTimeout(zigzagStep, 100);
-        }
-      } else {
-        addLine(" ".repeat(10 - i) + message);
-        i++;
-        if (i < 10) {
-          setTimeout(zigzagStep, 100);
-        } else {
-          i = 0;
-          k++;
-          direction = "right";
-          setTimeout(zigzagStep, 100);
-        }
-      }
-    }
-
-    zigzagStep();
-  </script>
+const texts = ["Assalam walaikum, Moaaz!", "Wie geht es dir?", "Ich hoffe, dir geht es gut."];
+let n = 0, k = 0, step = 1;
+function type() {
+  const s = texts[n];
+  k += step;
+  t.textContent = s.slice(0, k);
+  let wait = step > 0 ? 100 : 40;
+  if (k === s.length) { step = -1; wait = 1800; }
+  else if (k === 0) { step = 1; n = (n + 1) % texts.length; wait = 400; }
+  setTimeout(type, wait);
+}
+type();
+</script>
 </body>
 </html>
